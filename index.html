@@ -1,0 +1,13 @@
+<!doctype html><html><head><meta charset="utf-8"><title>PassGuard</title>
+<style>body{font-family:sans-serif;max-width:700px;margin:40px auto}input{padding:8px;width:60%}button{padding:8px 12px}table{width:100%;margin-top:20px;border-collapse:collapse}th,td{border-bottom:1px solid #ddd;padding:8px;text-align:left}</style>
+</head><body>
+<h2>PassGuard</h2>
+<input id="pw" placeholder="Type a password"><button onclick="check()">Check</button><button onclick="gen()">Generate</button>
+<div id="out" style="margin-top:15px"></div>
+<table><thead><tr><th>ID</th><th>UTC Time</th><th>Len</th><th>Score</th><th>Rating</th></tr></thead><tbody id="logs"></tbody></table>
+<script>
+async function loadLogs(){const r=await fetch('/api/logs');const d=await r.json();document.getElementById('logs').innerHTML=d.map(x=>`<tr><td>${x.id}</td><td>${x.created_at}</td><td>${x.length}</td><td>${x.score}</td><td>${x.rating}</td></tr>`).join('');}
+async function check(){const pw=document.getElementById('pw').value;const r=await fetch('/api/check',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:pw})});const d=await r.json();document.getElementById('out').innerHTML=`<b>${d.rating}</b> (${d.score}/100) — ${d.tips.join(' ')}`;loadLogs();}
+async function gen(){const r=await fetch('/api/generate');const d=await r.json();document.getElementById('pw').value=d.password;check();}
+loadLogs();
+</script></body></html>
